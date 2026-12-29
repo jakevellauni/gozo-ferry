@@ -16,7 +16,8 @@ import sys
 
 from dotenv import load_dotenv
 
-from gozo_ferry.knowledge import (cancellations_for, labels, link_log, load_knowledge, load_log, load_questions)
+from gozo_ferry.knowledge import (cancellations_for, labels, link_log, load_knowledge, load_linked, load_log,
+                                  load_questions)
 from gozo_ferry.logging_setup import setup_logging
 
 logger = logging.getLogger(__name__)
@@ -60,8 +61,8 @@ def show(value):
 
 def questions(args):
     kg = load_knowledge()
-    log = load_log()
-    linked = link_log(log, kg)
+    linked = load_linked(kg)
+    log = linked   # both routes search the same rows: the log, and what was accepted from other operators
     routes = ["keyword", "knowledge"] if args.route == "both" else [args.route]
     print(f"{'question':<10} {'route':<10} {'answer':>8} {'expected':>8} {'right':>6}")
     for q in load_questions():
