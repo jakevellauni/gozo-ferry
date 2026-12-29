@@ -1,0 +1,9 @@
+# Names passengers use that the graph does not hold (Session 9, Practice Exercise). Each points to an entity of the
+# graph. Change it through a pull request: a wrong alias sends a question to the wrong passages.
+# Spellings of vessels sent by other operators (M/V Ramla) are not repeated here: they are in the graph since Session 8.
+aliases:
+  Imgarr: port/mgarr
+  Ramla: vessel/ramla
+  Calypso: vessel/calypso
+  Dwejra: vessel/dwejra
+  fault: reason/technical

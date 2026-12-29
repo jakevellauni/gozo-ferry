@@ -8,3 +8,4 @@ __pycache__/
 .ruff_cache/
 .hypothesis/
 kg/build/
+retrieval/build/
