@@ -88,10 +88,11 @@ def corrected(path, kg):
 
 
 def graph_with(rows=None):
-    """The knowledge graph built in memory, with rows added if given. Nothing is written."""
+    """The knowledge graph built in memory, with rows added if given. Nothing is written. A row given here takes the
+    place of the same cancellation if it has been accepted, so a batch can still be checked as it was received."""
     kg, linked = build_inputs()
     if rows is not None:
-        rows = rows[~rows["cancellation_id"].isin(linked["cancellation_id"])]
+        linked = linked[~linked["cancellation_id"].isin(rows["cancellation_id"])]
         linked = pd.concat([linked, rows], ignore_index=True)
     return add_knowledge(Graph(), kg, linked)
 

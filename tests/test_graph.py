@@ -21,7 +21,7 @@ def graph(inputs):
 def test_every_cancellation_gets_a_unique_iri(inputs):
     _, linked = inputs
     iris = [cancellation_iri(row) for row in linked.to_dict("records")]
-    assert len(iris) == len(set(iris)) == 77
+    assert len(iris) == len(set(iris)) == 82   # 77 in the ferry's own log, 5 accepted from Xlendi Shipping
 
 
 def test_loading_twice_changes_nothing(inputs):
@@ -43,10 +43,10 @@ def test_sparql_gives_the_expected_answers(graph):
 
 
 def test_either_spelling_finds_every_crossing_from_mgarr(graph):
-    """A keyword search for Mgarr and one for Mġarr give different answers; through the labels, both give 34."""
+    """A keyword search for Mgarr and one for Mġarr give different answers; through the labels, both give 37."""
     for spelling in ("Mgarr", "Mġarr", "MGARR"):
         q = {"ask": "count", "about": "port", "terms": [spelling]}
-        assert answer(graph, q) == 34, spelling
+        assert answer(graph, q) == 37, spelling
 
 
 def test_the_graph_states_the_release_it_was_built_from(graph):

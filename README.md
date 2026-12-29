@@ -241,7 +241,7 @@ make kg-ask                       # the three questions in SPARQL; exits 1 if an
 make kg-check                     # what make ci runs: build from nothing, load twice, same SHA-256, answer every question
 ```
 
-Release 1.0 gives 695 triples, and its store's fingerprint starts `6b08e8d6c8c5b166`.
+Release 1.0 gives 695 triples, and its store's fingerprint starts `6b08e8d6c8c5b166`. Release 1.1 (Session 8) gives 755, `585e4f25fb639170`.
 
 ### Rebuilding the store
 
@@ -257,3 +257,42 @@ make kg-check                     # the SHA-256 printed must match the one in th
 ```
 
 If it matches, the store is exactly the released one; commit the restored files to withdraw the later release (`git revert` does the same in one step).
+
+From release 1.1 the tag is made by GitHub Actions: the run on `main` that checked the store tags it, with its fingerprint, if `kg/schema.yaml` states a version that has no tag yet. `make kg-release` is no longer needed. Release 1.0 also had no `kg/operators.yaml` or `kg/accepted_cancellations.csv`, so go back to it with `git restore --source kg-v1.0 -- kg/`, which removes files the release did not have.
+
+## The ontology and the shapes (Session 8, Stage 18)
+
+| File | What it is for |
+| --- | --- |
+| `kg/ontology.ttl` | What the words mean, for a reasoner. It adds statements and rejects nothing |
+| `kg/shapes.ttl` | What the data must look like, for a validator. `make kg-validate`, in `make ci`, stops on a resource that does not conform |
+
+```bash
+make kg-validate                                              # the released knowledge
+make kg-validate BATCH=incoming/xlendi-shipping.csv           # a batch as it was received: 3 violations in 2 rows
+make kg-validate BATCH=incoming/xlendi-shipping.csv CORRECTED=1   # after the reviewed map and corrections: conforms
+make kg-infer                                                 # what a reasoner adds
+```
+
+The reasoner adds nothing here, where in the shop it added ten statements: the ferry has no symmetric property, and `graph.py` already writes every type the ontology could derive.
+
+## Accepting a batch (Session 8, Stage 19)
+
+A second operator, Xlendi Shipping (fictitious), sends five cancellations: one has no reason, one writes the vessel as `M/V Ramla`. Four files decide what is accepted, each changed only through a pull request:
+
+| File | What it decides |
+| --- | --- |
+| `kg/vessel_map.csv` | Which vessel of the fleet each of the operator's names means |
+| `incoming/xlendi-shipping.corrections.csv` | The values a person corrected, with the reason and the reviewer |
+| `kg/operators.yaml` | The operators, their batches, and the vessels each has on charter |
+| `kg/shapes.ttl` | What every cancellation must have |
+
+```bash
+make kg-plan BATCH=incoming/xlendi-shipping.csv      # what would be accepted
+make kg-accept BATCH=incoming/xlendi-shipping.csv    # writes kg/accepted_cancellations.csv; safe to run again
+make kg-check && make kg-source                      # who reported each accepted cancellation
+```
+
+The ferry's own log is never written to.
+
+**Who could detect a vessel the operator never ran?** Not the shapes: MV Dwejra is a ship of the fleet, so the row is well formed. The charter list in `kg/operators.yaml` catches a vessel Xlendi Shipping never had. A chartered vessel that did not sail that day passes every check here; only the operator's own duty log could show it.

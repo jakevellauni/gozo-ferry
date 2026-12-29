@@ -1,0 +1,6 @@
+date,time,vessel,departure,reason,port_id,reason_id,vessel_id,cancellation_id,operator,batch
+2025-12-27,06:15,MV Calypso,Mgarr,gale warning,mgarr,wind,calypso,2025-12-27|06:15|mgarr,xlendi-shipping,xlendi-shipping-2026-01
+2025-12-27,07:15,M/V Ramla,Cirkewwa,rough sea,cirkewwa,sea,ramla,2025-12-27|07:15|cirkewwa,xlendi-shipping,xlendi-shipping-2026-01
+2025-12-28,16:15,MV Calypso,Mġarr,rough sea,mgarr,sea,calypso,2025-12-28|16:15|mgarr,xlendi-shipping,xlendi-shipping-2026-01
+2025-12-29,05:45,MV Ramla,Ċirkewwa,steering alarm,cirkewwa,technical,ramla,2025-12-29|05:45|cirkewwa,xlendi-shipping,xlendi-shipping-2026-01
+2025-12-30,09:15,MV Calypso,Mgarr,fog,mgarr,visibility,calypso,2025-12-30|09:15|mgarr,xlendi-shipping,xlendi-shipping-2026-01

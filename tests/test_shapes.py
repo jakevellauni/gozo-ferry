@@ -43,9 +43,6 @@ def test_the_released_knowledge_conforms():
 
 def test_the_batch_as_received_fails_on_the_two_faulty_rows(kg):
     found = intake.violations(intake.graph_with(intake.as_received(BATCH, kg)))
-    # From release 1.1 the batch is accepted, so its rows are already in the graph: check the batch on its own.
-    if not found:
-        found = intake.violations(_only(intake.as_received(BATCH, kg), kg))
     assert {(r, p) for r, p, _ in found} == {
         ("cancellation/2025-12-27/07-15/cirkewwa", "onVessel"),
         ("cancellation/2025-12-28/16-15/mgarr", "forReason"),
@@ -105,3 +102,11 @@ def test_accepting_twice_writes_once_and_a_fault_writes_nothing(kg, tmp_path, mo
     once = target.read_bytes()
     assert intake.accept(BATCH) == 0 and target.read_bytes() == once
     assert len(once.decode().splitlines()) == 6
+
+
+def test_every_accepted_cancellation_is_traced_to_its_operator():
+    g = intake.graph_with()
+    accepted = intake.load_accepted()
+    traced = set(g.subjects(GOZO.reportedBy, GOZO["operator/xlendi-shipping"]))
+    assert len(accepted) == len(traced) == 5
+    assert all(g.value(c, GOZO.inBatch) and g.value(c, GOZO.recordedVessel) for c in traced)
