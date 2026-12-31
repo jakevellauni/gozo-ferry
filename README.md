@@ -296,3 +296,32 @@ make kg-check && make kg-source                      # who reported each accepte
 The ferry's own log is never written to.
 
 **Who could detect a vessel the operator never ran?** Not the shapes: MV Dwejra is a ship of the fleet, so the row is well formed. The charter list in `kg/operators.yaml` catches a vessel Xlendi Shipping never had. A chartered vessel that did not sail that day passes every check here; only the operator's own duty log could show it.
+
+## Evidence for a passenger's question (Session 9)
+
+`retrieval/documents.yaml` holds eight short notes for a fictitious operator. They are not real ferry advice. `retrieval/questions.yaml` holds six questions with the passages each needs, committed before any retrieval code was written. Another student has still to review those labels (`reviewed_by` in the file).
+
+```bash
+make retrieval-index                                   # bind the notes to the checked graph
+make retrieve R=graph Q='What happens after a gale warning?'
+make retrieval-eval                                    # the routes at the same k
+make retrieval-verify S=cancellation/2025-12-27/06-15/mgarr P=forReason O=reason/weather
+```
+
+| Route, k = 3 | P@3 | R@3 | MRR | Empty when there is no evidence |
+| --- | --- | --- | --- | --- |
+| `vector` (TF-IDF) | 0.200 | 0.400 | 0.500 | no |
+| `graph` | 0.533 | 0.800 | 0.800 | yes |
+| `hybrid` | 0.600 | 1.000 | 1.000 | no |
+
+Knowledge 1.1 `585e4f25fb639170`, notes 1.0 `70f09aca22d4d77b`.
+
+- **What the graph gave:** "What happens after a gale warning?" shares no word with any note, so text finds nothing. The graph knows a gale warning is a kind of wind and wind a kind of weather, and finds both notes.
+- **What text gave:** "How do I get a refund for my ticket?" names nothing in the graph. Text finds the passenger note at once.
+- **What neither gives:** for "Can I bring my dog on board?" text returns the note on faults on board, because it shares the word "board". A passage was retrieved, and it is not evidence.
+
+These are six questions written by the author of the notes, and three aliases (`Imgarr`, `Ramla`, `fault`) were added knowing the questions. The perfect hybrid score shows that the parts fit together, not that it would work for real passengers.
+
+**Claims.** `verify` answers supported, contradicted or unknown. Only `departsFrom` can be contradicted, because the port is part of a cancellation's key (ADR 0001). A cancellation recorded as wind does not rule out a fault as well, and the ferry's own log does not say who reported a row, so those stay unknown.
+
+**Stale index.** The index records the SHA-256 of the store and of the notes. Change either, and every command stops until `make retrieval-index` is run again.

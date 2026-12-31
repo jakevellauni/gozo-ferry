@@ -13,7 +13,8 @@ LABELS := $(if $(SOURCE),--label org.opencontainers.image.source=$(SOURCE))
 GATE_SPLIT ?= holdout
 
 .PHONY: install lint test validate gate build publish up version ci train register champion ask profile kg-version kg-release \
-	kg-load kg-count kg-ask kg-clean kg-check kg-validate kg-infer kg-plan kg-accept kg-source
+	kg-load kg-count kg-ask kg-clean kg-check kg-validate kg-infer kg-plan kg-accept kg-source \
+	retrieval-index retrieve retrieval-eval retrieval-verify
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -120,6 +121,23 @@ kg-accept:
 # Which operator reported each accepted cancellation, read from the store.
 kg-source:
 	gozo-intake source
+
+# Session 9: the evidence for a passenger's question. The index is bound to the checked graph and to the notes.
+Q ?= What happens after a gale warning?
+R ?= hybrid
+K ?= 3
+retrieval-index: kg-check kg-validate
+	gozo-retrieve index
+
+retrieve:
+	gozo-retrieve search --query "$(Q)" --route $(R) --k $(K)
+
+retrieval-eval:
+	gozo-retrieve eval --k $(K)
+
+# make retrieval-verify S=cancellation/2025-12-27/06-15/mgarr P=forReason O=reason/weather
+retrieval-verify:
+	gozo-retrieve verify --subject $(S) --predicate $(P) --object $(O)
 
 version:
 	@echo $(VERSION)

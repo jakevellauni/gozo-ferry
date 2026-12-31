@@ -1,0 +1,45 @@
+# Eight short operational notes for a fictitious ferry operator (Session 9, Practice Exercise). They were written for
+# this exercise and are not the policy or the advice of any real ferry company.
+# entities links a passage to the graph by relative IRI; a passage about nothing in the graph links to nothing.
+version: "1.0"
+documents:
+  - id: note-weather
+    title: Decisions during bad weather
+    kind: reason
+    entities: [reason/weather]
+    text: The duty officer reviews conditions every 60 minutes and announces the next decision at both terminals.
+  - id: note-wind
+    title: Strong gusts
+    kind: reason
+    entities: [reason/wind]
+    text: Sailings stop when gusts pass 40 knots. They resume after gusts stay below 34 knots for 30 minutes.
+  - id: note-sea
+    title: Swell and waves
+    kind: reason
+    entities: [reason/sea]
+    text: Sailings stop when waves at the breakwater are higher than 3 metres. Vehicles stay ashore until the swell drops.
+  - id: note-visibility
+    title: Low cloud and mist
+    kind: reason
+    entities: [reason/visibility]
+    text: The master sails only when the far breakwater can be seen from the bridge. Expect short delays, not a long closure.
+  - id: note-technical
+    title: Faults on board
+    kind: reason
+    entities: [reason/technical]
+    text: An engineer inspects the ship and signs a release before it sails again. Passengers move to the next departure.
+  - id: note-operational
+    title: Berths and crew
+    kind: reason
+    entities: [reason/operational]
+    text: When a berth is taken or the crew is incomplete, the crossing leaves at the next free slot.
+  - id: note-ramla
+    title: Morning test of the bow thruster
+    kind: vessel
+    entities: [vessel/ramla]
+    text: The bow thruster of MV Ramla is tested every morning before the first departure, because it has failed before.
+  - id: info-passengers
+    title: Information for passengers
+    kind: info
+    entities: []
+    text: A ticket for a cancelled crossing can be used on any later crossing, or refunded at the ticket office within 14 days.

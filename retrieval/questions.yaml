@@ -1,0 +1,29 @@
+# Six passengers' questions and the passages each one needs (Session 9, Practice Exercise). Written, with the labels,
+# before either route was implemented: this file's first commit has no retrieval code beside it.
+# reviewed_by: the exercise asks another student to review these labels. Put their name here when they have.
+reviewed_by: null
+questions:
+  - id: q1
+    query: What happens after a gale warning?
+    relevant: [note-wind, note-weather]
+    tests: the weather hierarchy; a gale warning is a kind of wind, and wind a kind of weather
+  - id: q2
+    query: There is a rough sea at Imgarr, when will the ferry run again?
+    relevant: [note-sea, note-weather]
+    tests: a different spelling of a port, and the hierarchy
+  - id: q3
+    query: Is the M/V Ramla safe after its fault last week?
+    relevant: [note-ramla, note-technical]
+    tests: a different spelling of a vessel, together with a reason
+  - id: q4
+    query: How do I get a refund for my ticket?
+    relevant: [info-passengers]
+    tests: text alone is enough; there is nothing to link
+  - id: q5
+    query: My crossing was cancelled because of fog, how long will it take?
+    relevant: [note-visibility, note-weather]
+    tests: a reason in words the passage does not use
+  - id: q6
+    query: Can I bring my dog on board?
+    relevant: []
+    tests: no evidence
