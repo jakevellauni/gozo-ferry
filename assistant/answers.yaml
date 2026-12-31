@@ -5,12 +5,23 @@
 # cite_one_of: the answer must cite at least one of these; should_refuse: the notes do not answer the question
 # refusal_ok: refusing is also right, because the notes answer only part of the question
 #
+# Changed after another student's review (31 December 2026), which came after the first recording: q1, q2 and q4 ask for
+# more, q3 and q5 accept more wordings. Graded this way, the replies to prompt v1 fall from 4 of 6 right to 2 of 6.
+#
 # reviewed_by: the exercise asks the student who reviewed the relevance labels to review these too.
-reviewed_by: null
+reviewed_by: "Malcolm Debattista, 31 December 2026"
 answers:
-  q1: {cite_one_of: [note-wind, note-weather], must_include: [[stop, cancel, suspend], [34 knots, 40 knots, 60 minutes]]}
-  q2: {cite_one_of: [note-sea], must_include: [[swell, 3 metres]]}
-  q3: {cite_one_of: [note-technical], refusal_ok: true, must_include: [[inspect], [release, signs, signed]]}
-  q4: {cite_one_of: [info-passengers], must_include: [[ticket office], [14 days]]}
-  q5: {cite_one_of: [note-visibility], must_include: [[short delay]]}
+  q1:
+    cite_one_of: [note-wind, note-weather]
+    must_include: [[stop, cancel, suspend], [40 knots], [resume, restart, start again, run again], [34 knots], [30 minutes]]
+  q2:
+    cite_one_of: [note-sea]
+    must_include: [[swell, 3 metres], [60 minutes, every hour, hourly],
+                   [exact, cannot say, cannot confirm, no fixed time, not specified, next decision, announce]]
+  q3:
+    cite_one_of: [note-technical]
+    refusal_ok: true
+    must_include: [[inspect, checked by an engineer, engineer checks], [release, signs, signed, cleared to sail]]
+  q4: {cite_one_of: [info-passengers], must_include: [[ticket office], [14 days], [cancelled]]}
+  q5: {cite_one_of: [note-visibility], must_include: [[short delay, brief delay, minor delay]]}
   q6: {should_refuse: true}
