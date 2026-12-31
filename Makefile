@@ -14,7 +14,8 @@ GATE_SPLIT ?= holdout
 
 .PHONY: install lint test validate gate build publish up version ci train register champion ask profile kg-version kg-release \
 	kg-load kg-count kg-ask kg-clean kg-check kg-validate kg-infer kg-plan kg-accept kg-source \
-	retrieval-index retrieve retrieval-eval retrieval-verify
+	retrieval-index retrieve retrieval-eval retrieval-verify \
+	answer answer-record answer-eval answer-compare
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -139,8 +140,25 @@ retrieval-eval:
 retrieval-verify:
 	gozo-retrieve verify --subject $(S) --predicate $(P) --object $(O)
 
+# Session 10: answers from the evidence. answer and answer-record call the model of config/config.yaml. answer-eval
+# grades the recorded replies and calls no model, so it is part of make ci.
+SUITE ?= main
+answer:
+	gozo-assistant answer --question "$(Q)"
+
+answer-record: retrieval-index
+	gozo-assistant record --suite $(SUITE)
+
+answer-eval: retrieval-index
+	gozo-assistant eval --suite main --gate
+	gozo-assistant eval --suite injection --gate
+
+# make answer-compare A=fixtures/main__answer.v1__llama3.2-3b.jsonl B=fixtures/main__answer.v2__llama3.2-3b.jsonl
+answer-compare:
+	gozo-assistant compare $(A) $(B)
+
 version:
 	@echo $(VERSION)
 
 # The whole pipeline, in order. make stops at the first command that exits non-zero.
-ci: lint test validate gate kg-check kg-validate build
+ci: lint test validate gate kg-check kg-validate answer-eval build
