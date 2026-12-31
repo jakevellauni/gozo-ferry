@@ -1,0 +1,126 @@
+# The ferry's shapes (Session 8, Stage 18): what every resource of a class must have, written in SHACL.
+# Fictitious, written for the Practice Exercise. Owner: the operations manager, who reviews every change.
+#
+# The cardinalities are those of kg/schema.yaml. The conditions on values (a reason that is not empty, a date that is
+# a date, the form of a key) are new, because kg/schema.yaml has no place for them.
+
+@prefix gozo: <https://ari3217.example.org/gozo/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+gozo:CancellationShape a sh:NodeShape ;
+    sh:targetClass gozo:Cancellation ;
+    sh:property [
+        sh:path gozo:onVessel ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class gozo:Vessel ;
+        sh:message "A cancellation is of exactly one vessel of the fleet." ;
+    ] ;
+    sh:property [
+        sh:path gozo:onDate ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:date ;
+        sh:message "A cancellation has one date." ;
+    ] ;
+    sh:property [
+        sh:path gozo:atTime ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:time ;
+        sh:message "A cancellation has one time." ;
+    ] ;
+    sh:property [
+        sh:path gozo:departsFrom ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class gozo:Port ;
+        sh:message "A cancellation departs from exactly one port." ;
+    ] ;
+    sh:property [
+        sh:path gozo:recordedReason ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A cancellation has one written reason that is not empty." ;
+    ] ;
+    sh:property [
+        sh:path gozo:forReason ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class gozo:Reason ;
+        sh:message "A cancellation has exactly one reason the ferry knows." ;
+    ] ;
+    # Stage 19: a cancellation that came from another operator says which one, and in which batch.
+    sh:property [
+        sh:path gozo:reportedBy ;
+        sh:maxCount 1 ;
+        sh:class gozo:Operator ;
+        sh:message "A cancellation is reported by an operator the ferry knows." ;
+    ] ;
+    sh:property [
+        sh:path gozo:inBatch ;
+        sh:maxCount 1 ;
+        sh:class gozo:Batch ;
+        sh:message "A cancellation comes in a batch the ferry has recorded." ;
+    ] .
+
+gozo:VesselShape a sh:NodeShape ;
+    sh:targetClass gozo:Vessel ;
+    sh:property [
+        sh:path gozo:vesselId ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:pattern "^[a-z0-9]+(-[a-z0-9]+)*$" ;
+        sh:message "A vessel has one key, in lower case." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A vessel has exactly one name." ;
+    ] .
+
+gozo:PortShape a sh:NodeShape ;
+    sh:targetClass gozo:Port ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A port has exactly one official name." ;
+    ] .
+
+gozo:ReasonShape a sh:NodeShape ;
+    sh:targetClass gozo:Reason ;
+    sh:property [
+        sh:path skos:prefLabel ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A reason has exactly one name." ;
+    ] ;
+    sh:property [
+        sh:path skos:broader ;
+        sh:maxCount 1 ;
+        sh:class gozo:Reason ;
+        sh:message "A reason has at most one broader reason." ;
+    ] .
+
+gozo:OperatorShape a sh:NodeShape ;
+    sh:targetClass gozo:Operator ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:message "An operator has exactly one name." ;
+    ] .
+
+gozo:BatchShape a sh:NodeShape ;
+    sh:targetClass gozo:Batch ;
+    sh:property [
+        sh:path gozo:receivedFrom ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class gozo:Operator ;
+        sh:message "A batch is received from exactly one operator." ;
+    ] ;
+    sh:property [
+        sh:path gozo:received ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:date ;
+        sh:message "A batch has one date on which it was received." ;
+    ] .

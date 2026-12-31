@@ -5,7 +5,8 @@ import hashlib
 import pytest
 
 from gozo_ferry.ask import run_routes
-from gozo_ferry.knowledge import (check_against_schema, labels, link_log, load_knowledge, load_log, load_questions)
+from gozo_ferry.knowledge import (check_against_schema, labels, link_log, load_knowledge, load_linked, load_log,
+                                   load_questions)
 
 # The data of the earlier sessions must not change: the model, the gate and the monitoring depend on them. The log is
 # new in Session 7 and is pinned too: the expected answers were worked out from exactly this file.
@@ -27,8 +28,8 @@ def log():
 
 
 @pytest.fixture(scope="module")
-def linked(log, kg):
-    return link_log(log, kg)  # raises if a port, a reason or a vessel has no match
+def linked(kg):
+    return load_linked(kg)  # raises if a port, a reason or a vessel of the log has no match
 
 
 @pytest.mark.parametrize("path", sorted(DATA_SHA256))
@@ -69,14 +70,14 @@ def test_an_unknown_spelling_stops_the_build(kg, log):
         link_log(changed, kg)
 
 
-def test_the_knowledge_route_gives_the_expected_answers(kg, log, linked):
+def test_the_knowledge_route_gives_the_expected_answers(kg, linked):
     for q in load_questions():
-        found, _ = run_routes(q, log, linked, kg)["knowledge"]
+        found, _ = run_routes(q, linked, linked, kg)["knowledge"]
         assert found == q["expected"], q["id"]
 
 
-def test_the_keyword_route_does_not(kg, log, linked):
+def test_the_keyword_route_does_not(kg, linked):
     """The gap between the routes is the result: a search over the log as written misses spellings and wordings."""
     for q in load_questions():
-        found, _ = run_routes(q, log, linked, kg)["keyword"]
+        found, _ = run_routes(q, linked, linked, kg)["keyword"]
         assert found != q["expected"], q["id"]

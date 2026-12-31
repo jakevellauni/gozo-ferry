@@ -1,0 +1,13 @@
+# The operators whose cancellations the ferry accepts, and the batches received from them (Session 8, Stage 19).
+# Fictitious, written for the Practice Exercise. Owner: the operations manager, who reviews every change.
+#
+# vessels: the ships of kg/vessels.yaml the operator has on charter. A row can conform to every shape and still name a
+# vessel the operator never ran. No shape can see that: only the two parties to the charter know it, so it is written
+# here, and gozo-intake refuses a row outside it. What this list cannot show is a chartered vessel that did not sail
+# on the day in question: only the operator's own duty log can.
+operators:
+  - {id: xlendi-shipping, name: Xlendi Shipping, vessels: [calypso, ramla]}
+
+# A batch is one file from one operator, received on one day. The file stays in incoming/ as it was received.
+batches:
+  - {id: xlendi-shipping-2026-01, operator: xlendi-shipping, file: incoming/xlendi-shipping.csv, received: "2026-01-05"}

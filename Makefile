@@ -13,7 +13,7 @@ LABELS := $(if $(SOURCE),--label org.opencontainers.image.source=$(SOURCE))
 GATE_SPLIT ?= holdout
 
 .PHONY: install lint test validate gate build publish up version ci train register champion ask profile kg-version kg-release \
-	kg-load kg-count kg-ask kg-clean kg-check
+	kg-load kg-count kg-ask kg-clean kg-check kg-validate kg-infer kg-plan kg-accept kg-source
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -49,7 +49,12 @@ register: train
 	gozo-registry register
 
 # Point the champion alias at version V and restart the API, which loads it at start-up.
-# Rolling back is the same command with the previous # Session 7: the operator's questions, answered from the log alone and through the ferry's knowledge.
+# Rolling back is the same command with the previous version: make champion V=1
+champion:
+	gozo-registry alias champion $(V)
+	docker compose restart api
+
+# Session 7: the operator's questions, answered from the log alone and through the ferry's knowledge.
 # ROUTE=keyword or ROUTE=knowledge runs one route; SHOW=--show lists the log entries each route counted.
 ROUTE ?= both
 SHOW ?=
@@ -94,13 +99,30 @@ kg-clean:
 kg-check:
 	gozo-kg check
 
-version: make champion V=1
-champion:
-	gozo-registry alias champion $(V)
-	docker compose restart api
+# Session 8: the knowledge against its shapes, and a batch from another operator, listed in kg/operators.yaml.
+# make kg-validate checks kg/ and is part of make ci. BATCH=incoming/xlendi-shipping.csv checks a batch as received,
+# and CORRECTED=1 the same batch after the reviewed vessel map and corrections. None of these writes to kg/.
+BATCH ?=
+CORRECTED ?=
+kg-validate:
+	gozo-intake validate $(if $(BATCH),--batch $(BATCH)) $(if $(CORRECTED),--corrected)
+
+kg-infer:
+	gozo-intake infer
+
+kg-plan:
+	gozo-intake plan --batch $(BATCH)
+
+# Writes to kg/accepted_cancellations.csv. Safe to run again: a cancellation already accepted is not added twice.
+kg-accept:
+	gozo-intake accept --batch $(BATCH)
+
+# Which operator reported each accepted cancellation, read from the store.
+kg-source:
+	gozo-intake source
 
 version:
 	@echo $(VERSION)
 
 # The whole pipeline, in order. make stops at the first command that exits non-zero.
-ci: lint test validate gate kg-check build
+ci: lint test validate gate kg-check kg-validate build

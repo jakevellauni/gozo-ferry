@@ -18,10 +18,11 @@ import os
 import sys
 from pathlib import Path
 
+import pandas as pd
 from rdflib import RDF, RDFS, XSD, Graph, Literal, Namespace
 from rdflib.namespace import OWL, SKOS
 
-from gozo_ferry.knowledge import link_log, load_knowledge, load_log, load_questions, load_schema
+from gozo_ferry.knowledge import load_knowledge, load_linked, load_operators, load_questions, load_schema
 from gozo_ferry.logging_setup import setup_logging
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,14 @@ def reason_iri(reason_id):
 
 def vessel_iri(vessel_id):
     return GOZO[f"vessel/{vessel_id}"]
+
+
+def operator_iri(operator_id):
+    return GOZO[f"operator/{operator_id}"]
+
+
+def batch_iri(batch_id):
+    return GOZO[f"batch/{batch_id}"]
 
 
 def cancellation_iri(row):
@@ -99,11 +108,30 @@ def add_knowledge(g, kg, linked, version=None):
         g.add((node, GOZO.onDate, Literal(date, datatype=XSD.date)))
         g.add((node, GOZO.atTime, Literal(f"{time}:00", datatype=XSD.time)))
         g.add((node, GOZO.departsFrom, port_iri(row["port_id"])))
-        g.add((node, GOZO.onVessel, vessel_iri(row["vessel_id"])))
-        g.add((node, GOZO.forReason, reason_iri(row["reason_id"])))
+        # A row of a batch under validation may name a vessel or a reason the ferry does not know (Session 8): it is
+        # added without the link, and the shapes report it. link_log stops on such a row of the ferry's own log.
+        if pd.notna(row["vessel_id"]):
+            g.add((node, GOZO.onVessel, vessel_iri(row["vessel_id"])))
+        if pd.notna(row["reason_id"]):
+            g.add((node, GOZO.forReason, reason_iri(row["reason_id"])))
         # What staff wrote is kept beside what it means, so any link can be checked against the log.
         g.add((node, GOZO.recordedDeparture, Literal(row["departure"])))
         g.add((node, GOZO.recordedReason, Literal(row["reason"], lang="en")))
+        if isinstance(row.get("operator"), str) and row["operator"]:
+            g.add((node, GOZO.reportedBy, operator_iri(row["operator"])))
+            g.add((node, GOZO.inBatch, batch_iri(row["batch"])))
+            g.add((node, GOZO.recordedVessel, Literal(row["vessel"])))
+    # Session 8, Stage 19: who reported what. Only operators with an accepted cancellation are stated.
+    registry = load_operators()
+    for o in registry["operators"]:
+        if (None, GOZO.reportedBy, operator_iri(o["id"])) in g:
+            g.add((operator_iri(o["id"]), RDF.type, GOZO.Operator))
+            g.add((operator_iri(o["id"]), RDFS.label, Literal(o["name"])))
+    for b in registry["batches"]:
+        if (None, GOZO.inBatch, batch_iri(b["id"])) in g:
+            g.add((batch_iri(b["id"]), RDF.type, GOZO.Batch))
+            g.add((batch_iri(b["id"]), GOZO.receivedFrom, operator_iri(b["operator"])))
+            g.add((batch_iri(b["id"]), GOZO.received, Literal(b["received"], datatype=XSD.date)))
     return g
 
 
@@ -126,7 +154,7 @@ def save_store(g, path=STORE_PATH):
 
 def build_inputs():
     kg = load_knowledge()
-    return kg, link_log(load_log(), kg)
+    return kg, load_linked(kg)
 
 
 def load():

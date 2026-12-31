@@ -1,0 +1,39 @@
+# The ferry's ontology (Session 8, Stage 18): kg/schema.yaml written in RDFS and OWL. It says what the words mean, so
+# that a reasoner can add what follows from them. It rejects nothing: kg/shapes.ttl does that. Kept beside the store,
+# not inside it, so the store's SHA-256 does not depend on it.
+
+@prefix gozo: <https://ari3217.example.org/gozo/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+gozo:ontology a owl:Ontology ; rdfs:label "The ferry's ontology"@en ; owl:versionInfo "1.1" .
+
+gozo:Port a owl:Class ; rdfs:label "Port"@en ; rdfs:comment "A port a crossing departs from."@en .
+gozo:Vessel a owl:Class ; rdfs:label "Vessel"@en ; rdfs:comment "A ship of the fleet."@en .
+gozo:Reason a owl:Class ; rdfs:subClassOf skos:Concept ; rdfs:label "Reason"@en ;
+    rdfs:comment "Why a crossing was cancelled, a kind of its broader reason."@en .
+gozo:Cancellation a owl:Class ; rdfs:label "Cancellation"@en ;
+    rdfs:comment "One crossing that did not sail, from one port, on one day, at one time."@en .
+gozo:Operator a owl:Class ; rdfs:label "Operator"@en ;
+    rdfs:comment "Another company whose cancellations the ferry accepts."@en .
+gozo:Batch a owl:Class ; rdfs:label "Batch"@en ;
+    rdfs:comment "One file of cancellations received from one operator on one day."@en .
+gozo:KnowledgeRelease a owl:Class ; rdfs:label "Knowledge release"@en .
+
+gozo:departsFrom a owl:ObjectProperty ; rdfs:domain gozo:Cancellation ; rdfs:range gozo:Port .
+gozo:onVessel a owl:ObjectProperty ; rdfs:domain gozo:Cancellation ; rdfs:range gozo:Vessel .
+gozo:forReason a owl:ObjectProperty ; rdfs:domain gozo:Cancellation ; rdfs:range gozo:Reason .
+gozo:reportedBy a owl:ObjectProperty ; rdfs:domain gozo:Cancellation ; rdfs:range gozo:Operator .
+gozo:inBatch a owl:ObjectProperty ; rdfs:domain gozo:Cancellation ; rdfs:range gozo:Batch .
+gozo:receivedFrom a owl:ObjectProperty ; rdfs:domain gozo:Batch ; rdfs:range gozo:Operator .
+
+gozo:portId a owl:DatatypeProperty ; rdfs:domain gozo:Port ; rdfs:range xsd:string .
+gozo:vesselId a owl:DatatypeProperty ; rdfs:domain gozo:Vessel ; rdfs:range xsd:string .
+gozo:onDate a owl:DatatypeProperty ; rdfs:domain gozo:Cancellation ; rdfs:range xsd:date .
+gozo:atTime a owl:DatatypeProperty ; rdfs:domain gozo:Cancellation ; rdfs:range xsd:time .
+gozo:recordedDeparture a owl:DatatypeProperty ; rdfs:domain gozo:Cancellation .
+gozo:recordedReason a owl:DatatypeProperty ; rdfs:domain gozo:Cancellation .
+gozo:recordedVessel a owl:DatatypeProperty ; rdfs:domain gozo:Cancellation ; rdfs:range xsd:string .
+gozo:received a owl:DatatypeProperty ; rdfs:domain gozo:Batch ; rdfs:range xsd:date .

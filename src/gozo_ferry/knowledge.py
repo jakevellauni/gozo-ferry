@@ -10,9 +10,13 @@ The files of Gozo ferry knowledge v1.0 hold what the cancellation log alone cann
 
 data/gozo_operations_2025.csv is the log: 77 cancelled crossings of 2025, as staff on duty wrote them. It is
 transactional data and is never edited; the knowledge files are reference data that say what each entry means.
+
+From release 1.1 (Session 8, Stage 19) kg/accepted_cancellations.csv holds the cancellations accepted from other
+operators, already linked, each with the operator and the batch it came from (gozo_ferry/intake.py writes it).
 """
 import logging
 from dataclasses import dataclass
+from pathlib import Path
 
 import pandas as pd
 import yaml
@@ -25,6 +29,10 @@ PORTS_PATH = "kg/ports.yaml"
 REASONS_PATH = "kg/reasons.yaml"
 VESSELS_PATH = "kg/vessels.yaml"
 QUESTIONS_PATH = "kg/questions.yaml"
+OPERATORS_PATH = Path("kg/operators.yaml")
+ACCEPTED_PATH = Path("kg/accepted_cancellations.csv")
+ACCEPTED_COLUMNS = ["date", "time", "vessel", "departure", "reason", "port_id", "reason_id", "vessel_id",
+                    "cancellation_id", "operator", "batch"]
 
 
 @dataclass
@@ -57,6 +65,24 @@ def load_knowledge():
 def load_log(path=LOG_PATH):
     """The cancellation log, every value as text, exactly as written."""
     return pd.read_csv(path, dtype=str, keep_default_na=False)
+
+
+def load_operators(path=OPERATORS_PATH):
+    return _read_yaml(path) if path.exists() else {"operators": [], "batches": []}
+
+
+def load_accepted(path=ACCEPTED_PATH):
+    """The cancellations accepted from other operators. Release 1.0 had none, and no file."""
+    if not path.exists():
+        return pd.DataFrame(columns=ACCEPTED_COLUMNS)
+    return pd.read_csv(path, dtype=str, keep_default_na=False)
+
+
+def load_linked(kg):
+    """Every cancellation the ferry knows of: its own log, linked, and those accepted from other operators."""
+    linked = link_log(load_log(), kg).assign(operator="", batch="")
+    accepted = load_accepted()
+    return pd.concat([linked, accepted], ignore_index=True) if len(accepted) else linked
 
 
 def labels(things):
@@ -128,7 +154,9 @@ def cancellations_for(question, linked, kg):
 def instances(kg, linked=None):
     """The instances of each class in the schema, by key."""
     inst = {"Port": set(kg.ports), "Vessel": set(kg.vessels), "Reason": set(kg.reasons),
-            "Label": set(labels(kg.ports)) | set(labels(kg.reasons))}
+            "Label": set(labels(kg.ports)) | set(labels(kg.reasons)),
+            "Operator": {o["id"] for o in load_operators()["operators"]},
+            "Batch": {b["id"] for b in load_operators()["batches"]}}
     inst["Cancellation"] = set(linked["cancellation_id"]) if linked is not None else set()
     return inst
 
@@ -139,7 +167,11 @@ def relationships(kg, linked=None):
     rels = [("BROADER", r, v["is_a"]) for r, v in kg.reasons.items() if v.get("is_a")]
     rels += [("MEANS", label, pid) for pid, p in kg.ports.items() for label in p["labels"]]
     rels += [("MEANS", label, rid) for rid, r in kg.reasons.items() for label in r["labels"]]
+    rels += [("RECEIVED_FROM", b["id"], b["operator"]) for b in load_operators()["batches"]]
     if linked is not None:
+        if "operator" in linked:
+            for r in linked[linked["operator"] != ""].itertuples():
+                rels += [("REPORTED_BY", r.cancellation_id, r.operator), ("IN_BATCH", r.cancellation_id, r.batch)]
         for r in linked.itertuples():
             rels += [("DEPARTS_FROM", r.cancellation_id, r.port_id), ("ON_VESSEL", r.cancellation_id, r.vessel_id),
                      ("FOR_REASON", r.cancellation_id, r.reason_id)]

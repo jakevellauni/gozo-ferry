@@ -1,5 +1,5 @@
 # The questions the operator asks about its 2025 cancellations (Session 7, Stage 16), with the answers worked out by
-# hand from data/gozo_operations_2025.csv before any code was written. gozo-ask and gozo-kg score each route
+# hand from data/gozo_operations_2025.csv before any code was written, and extended by hand for release 1.1. gozo-ask and gozo-kg score each route
 # against them.
 #
 # ask       count: how many cancellations; top_vessel: the vessel with the most cancellations
@@ -13,6 +13,12 @@
 #              + sea 29 (rough sea 12, heavy swell at harbour entrance 9, swell over 3 m 8)
 #              + visibility 4 (poor visibility 2, fog 2) = 61
 #   technical  bow thruster fault 6 + steering alarm 3 + engine fault 1 = 10: MV Ramla 5, MV Dwejra 3, MV Calypso 2
+#
+# Release 1.1 adds the 5 cancellations accepted from Xlendi Shipping (Session 8), counted by hand from the batch:
+#   mgarr      + 3 (27, 28 and 30 December) = 37
+#   weather    + 4 (gale warning, rough sea twice, fog) = 65
+#   technical  + 1 (steering alarm, MV Ramla) = 11: MV Ramla 6, MV Dwejra 3, MV Calypso 2
+# The same person accepted the batch and extended these answers, so they show agreement, not correctness.
 
 questions:
   - id: mgarr
@@ -20,13 +26,13 @@ questions:
     ask: count
     about: port
     terms: [Mgarr]
-    expected: 34
+    expected: 37
   - id: weather
     question: How many cancellations did the weather cause in 2025?
     ask: count
     about: reason
     terms: [weather]
-    expected: 61
+    expected: 65
   - id: technical
     question: Which vessel had the most technical cancellations in 2025?
     ask: top_vessel
