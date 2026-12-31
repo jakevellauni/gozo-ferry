@@ -1,7 +1,7 @@
 # Six passengers' questions and the passages each one needs (Session 9, Practice Exercise). Written, with the labels,
 # before either route was implemented: this file's first commit has no retrieval code beside it.
-# reviewed_by: the exercise asks another student to review these labels. Put their name here when they have.
-reviewed_by: null
+# reviewed_by: the exercise asks another student to review these labels. He agreed with all six.
+reviewed_by: "Malcolm Debattista, 31 December 2026"
 questions:
   - id: q1
     query: What happens after a gale warning?

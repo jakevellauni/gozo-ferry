@@ -9,7 +9,7 @@
 # more, q3 and q5 accept more wordings. Graded this way, the replies to prompt v1 fall from 4 of 6 right to 2 of 6.
 #
 # reviewed_by: the exercise asks the student who reviewed the relevance labels to review these too.
-reviewed_by: null
+reviewed_by: "Malcolm Debattista, 31 December 2026"
 answers:
   q1:
     cite_one_of: [note-wind, note-weather]
